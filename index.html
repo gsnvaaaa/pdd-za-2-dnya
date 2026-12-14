@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Тренажёр теории ПДД — подготовка к экзамену в ГИБДД за 2 дня" />
+  <title>ПДД за 2 дня — тренажёр</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🚗</span>
+        <div>
+          <h1 class="brand-title">ПДД за 2 дня</h1>
+          <p class="brand-sub">Категория B · 20 вопросов · ≤2 ошибки</p>
+        </div>
+      </div>
+      <nav class="nav" id="main-nav">
+        <button type="button" class="nav-btn active" data-view="home">Главная</button>
+        <button type="button" class="nav-btn" data-view="exam">Экзамен</button>
+        <button type="button" class="nav-btn" data-view="tickets">Билеты</button>
+        <button type="button" class="nav-btn" data-view="topics">Темы</button>
+        <button type="button" class="nav-btn" data-view="mistakes">Ошибки</button>
+        <button type="button" class="nav-btn" data-view="cheatsheet">Шпаргалка</button>
+      </nav>
+    </header>
+
+    <section id="view-home" class="view view-active">
+      <div class="hero card">
+        <h2>Два дня до теории — план без воды</h2>
+        <ol class="plan">
+          <li><strong>День 1:</strong> 3–4 полных «экзамена» + билеты с объяснениями. Вечером — раздел «Ошибки».</li>
+          <li><strong>День 2:</strong> утром экзамен на время; днём слабые темы; вечером 1 экзамен «как в ГИБДД».</li>
+        </ol>
+        <div class="stats-row" id="home-stats"></div>
+        <div class="quick-row">
+          <button type="button" class="btn btn-primary btn-lg" data-action="start-exam">Экзамен сейчас</button>
+          <button type="button" class="btn btn-secondary btn-lg" data-action="start-training">Тренировка (сразу ответ)</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card tip-card">
+          <h3>Правила зачёта</h3>
+          <ul class="compact-list">
+            <li>20 вопросов за 20 минут</li>
+            <li>Допускается не более <strong>2 ошибок</strong></li>
+            <li>Одна ошибка по вопросу с пометкой «★» — провал</li>
+          </ul>
+        </article>
+        <article class="card tip-card">
+          <h3>Горячие клавиши</h3>
+          <ul class="compact-list">
+            <li><kbd>1</kbd>–<kbd>4</kbd> — выбор ответа</li>
+            <li><kbd>Enter</kbd> — далее / подтвердить</li>
+            <li><kbd>N</kbd> — следующий в тренировке</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-quiz" class="view" hidden>
+      <div class="quiz-top">
+        <div class="quiz-meta">
+          <span id="quiz-mode-label" class="badge">Режим</span>
+          <span id="quiz-progress" class="muted"></span>
+        </div>
+        <div class="timer-wrap" id="timer-wrap" hidden>
+          <span class="timer-label">Осталось</span>
+          <span id="quiz-timer" class="timer">20:00</span>
+        </div>
+      </div>
+      <article class="card quiz-card">
+        <p id="quiz-topic" class="quiz-topic"></p>
+        <h2 id="quiz-question" class="quiz-question"></h2>
+        <div id="quiz-image" class="quiz-image" hidden></div>
+        <ul id="quiz-answers" class="answers" role="listbox"></ul>
+        <div id="quiz-feedback" class="feedback" hidden></div>
+        <div class="quiz-actions">
+          <button type="button" class="btn btn-ghost" id="quiz-exit">Выйти</button>
+          <button type="button" class="btn btn-primary" id="quiz-next" hidden>Далее</button>
+          <button type="button" class="btn btn-primary" id="quiz-finish" hidden>Завершить</button>
+        </div>
+      </article>
+      <div id="quiz-dots" class="dots" aria-label="Номера вопросов"></div>
+    </section>
+
+    <section id="view-result" class="view" hidden>
+      <article class="card result-card">
+        <div id="result-icon" class="result-icon" aria-hidden="true"></div>
+        <h2 id="result-title"></h2>
+        <p id="result-summary" class="muted"></p>
+        <ul id="result-details" class="result-details"></ul>
+        <div class="quick-row">
+          <button type="button" class="btn btn-primary" id="result-retry">Ещё раз</button>
+          <button type="button" class="btn btn-secondary" id="result-mistakes">Разобрать ошибки</button>
+          <button type="button" class="btn btn-ghost" id="result-home">На главную</button>
+        </div>
+      </article>
+    </section>
+
+    <section id="view-exam" class="view" hidden>
+      <article class="card">
+        <h2>Режим экзамена</h2>
+        <p class="muted">Как в ГИБДД: таймер 20 минут, ответы показываются только в конце. Вопросы случайные из всей базы.</p>
+        <button type="button" class="btn btn-primary btn-lg" data-action="start-exam">Начать экзамен</button>
+      </article>
+    </section>
+
+    <section id="view-tickets" class="view" hidden>
+      <article class="card">
+        <h2>Билеты</h2>
+        <p class="muted">По 20 вопросов в каждом. В тренировке сразу видно правильный ответ и пояснение.</p>
+        <div id="tickets-list" class="chips"></div>
+      </article>
+    </section>
+
+    <section id="view-topics" class="view" hidden>
+      <article class="card">
+        <h2>Темы</h2>
+        <p class="muted">Отработайте слабые места.</p>
+        <div id="topics-list" class="topic-list"></div>
+      </article>
+    </section>
+
+    <section id="view-mistakes" class="view" hidden>
+      <article class="card">
+        <h2>Ваши ошибки</h2>
+        <p class="muted">Сохраняются в браузере. Повторяйте, пока список не опустеет.</p>
+        <div id="mistakes-empty" class="empty-state" hidden>Ошибок пока нет — так держать!</div>
+        <div id="mistakes-actions" class="quick-row" hidden>
+          <button type="button" class="btn btn-primary" data-action="review-mistakes">Повторить все</button>
+          <button type="button" class="btn btn-ghost" data-action="clear-mistakes">Очистить список</button>
+        </div>
+        <ul id="mistakes-list" class="mistakes-list"></ul>
+      </article>
+    </section>
+
+    <section id="view-cheatsheet" class="view" hidden>
+      <article class="card cheatsheet">
+        <h2>Шпаргалка</h2>
+        <details open>
+          <summary>Скорости (населённый пункт / вне)</summary>
+          <table class="data-table">
+            <thead><tr><th>Ситуация</th><th>км/ч</th></tr></thead>
+            <tbody>
+              <tr><td>Населённый пункт</td><td>60</td></tr>
+              <tr><td>Вне населённого пункта</td><td>90</td></tr>
+              <tr><td>Магистраль</td><td>110</td></tr>
+              <tr><td>Дворы, жилые зоны, велозоны</td><td>20</td></tr>
+              <tr><td>С прицепом (вне города)</td><td>90</td></tr>
+              <tr><td>Организованная колонна</td><td>60 / 90</td></tr>
+            </tbody>
+          </table>
+        </details>
+        <details>
+          <summary>Дистанции и интервалы</summary>
+          <ul class="compact-list">
+            <li>Дистанция ≈ скорость: 60 км/ч → не менее 60 м (сухо)</li>
+            <li>Туман &lt;100 м → не более 50 км/ч, интервал 30 м+</li>
+            <li>Остановка от ж/д пути: 50 м (без шлагбаума), 100 м (с 1–3 путями), 200 м (4+)</li>
+            <li>Пешеходный переход: не ближе 5 м (без разметки), с разметкой — уступить</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Остановка и стоянка запрещены</summary>
+          <ul class="compact-list">
+            <li>На ж/д переездах, тоннелях, мостах, эстакадах</li>
+            <li>На пешеходных переходах и ближе 5 м перед ними</li>
+            <li>На перекрёстках и ближе 5 м от края</li>
+            <li>На полосе для общественного транспорта</li>
+            <li>На тротуарах (кроме знака 6.4 и разрешённых случаев)</li>
+            <li>Ближе 15 м от остановок маршрутных ТС</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Приоритет</summary>
+          <ul class="compact-list">
+            <li>«Трамвай — как по рельсам»: трамвай приоритетнее безрельсовых при прочих равных</li>
+            <li>Перекрёсток равнозначный: помеха справа</li>
+            <li>Круговое (со знаком 4.3): приоритет у уже на кольце (если нет знаков иное)</li>
+            <li>Поворот налево: уступить встречке и пешеходам</li>
+            <li>Выезд со двора / прилегающей: уступить всем</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Алкоголь и штрафы (ориентир)</summary>
+          <ul class="compact-list">
+            <li>0 промилле у водителя; отказ от освидетельствования — лишение</li>
+            <li>Ремень, телефон в руке, красный свет — крупные штрафы / лишение</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Знаки — быстрая памятка</summary>
+          <div id="signs-grid" class="signs-grid"></div>
+        </details>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <p>Откройте <code>index.html</code> или запустите <code>python3 -m http.server 8765</code>. Прогресс в браузере.</p>
+    </footer>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
